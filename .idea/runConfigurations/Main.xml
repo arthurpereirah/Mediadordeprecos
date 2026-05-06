@@ -2,7 +2,7 @@
   <configuration default="false" name="Main" type="Application" factoryName="Application">
     <option name="MAIN_CLASS_NAME" value="Main" />
     <module name="arquitetura_de_softeare_quarta" />
-    <option name="VM_PARAMETERS" value="--enable-native-access=ALL-UNNAMED --enable-preview" />
+    <option name="VM_PARAMETERS" value="--enable-native-access=ALL-UNNAMED --enable-preview -Djava.util.logging.config.file=$PROJECT_DIR$/logging.properties" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>

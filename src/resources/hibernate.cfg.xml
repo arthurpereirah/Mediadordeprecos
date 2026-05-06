@@ -25,8 +25,8 @@
         <property name="hibernate.hbm2ddl.auto">update</property>
 
         <!-- Exibe o SQL gerado no console (útil para depuração) -->
-        <property name="hibernate.show_sql">true</property>
-        <property name="hibernate.format_sql">true</property>
+        <property name="hibernate.show_sql">false</property>
+        <property name="hibernate.format_sql">false</property>
 
         <!-- Entidades mapeadas -->
         <mapping class="domain.Produto"/>
