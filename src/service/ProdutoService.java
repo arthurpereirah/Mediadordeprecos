@@ -41,15 +41,67 @@ public class ProdutoService implements ServiceInterface {
         List<Produto> produtos = listar();
         for (int i = 0; i < produtos.size(); i++) {
             Produto p = produtos.get(i);
-            System.out.printf("\nIndice: %s\n", i);
-            System.out.printf("Id: %s\n", p.getId());
-            System.out.printf("SKU: %s\n", p.getSku());
-            System.out.printf("Nome: %s\n", p.getNome());
-            System.out.printf("Descricao: %s\n", p.getDescricao());
-            System.out.printf("Marca: %s\n", p.getMarca());
-            System.out.printf("preço: %s\n", p.getPreco());
+            System.out.printf("%nIndice: %s%n", i);
+            System.out.printf("Id: %s%n", p.getId());
+            System.out.printf("SKU: %s%n", p.getSku());
+            System.out.printf("Nome: %s%n", p.getNome());
+            System.out.printf("Descricao: %s%n", p.getDescricao());
+            System.out.printf("Marca: %s%n", p.getMarca());
+            System.out.printf("preço: %s%n", p.getPreco());
+
+            // Exibe menor preço do histórico com a loja de origem
+            exibirMenorPreco(p);
+
+            // Exibe links associados ao produto
+            exibirLinksLojas(p);
+
+            System.out.println();
+            // Exibe o histórico de preços
+            new PrecoService().listarHistorico(p);
+
             System.out.println("---------------------------------\n");
         }
+    }
+
+    /**
+     * Busca e exibe o menor preço registrado no histórico do produto,
+     * junto com a loja onde foi encontrado.
+     */
+    private void exibirMenorPreco(Produto produto) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            var resultado = session.createQuery(
+                            "FROM Preco p WHERE p.produto.id = :id ORDER BY p.dataAtual DESC",
+                            domain.Preco.class)
+                    .setParameter("id", produto.getId())
+                    .setMaxResults(1)
+                    .uniqueResult();
+            if (resultado != null) {
+                String loja = resultado.getLoja() != null ? resultado.getLoja() : "não informada";
+                System.out.printf("Menor preço atual: R$ %.2f%n", resultado.getPreco());
+                System.out.printf("Loja: %s%n", loja);
+            }
+        } catch (Exception ignored) { }
+    }
+
+    /**
+     * Busca e exibe todos os links das lojas cadastrados para o produto.
+     */
+    private void exibirLinksLojas(Produto produto) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            List<domain.LinkProduto> links = session.createQuery(
+                            "FROM LinkProduto l WHERE l.produto.id = :id ORDER BY l.loja",
+                            domain.LinkProduto.class)
+                    .setParameter("id", produto.getId())
+                    .getResultList();
+            if (links != null && !links.isEmpty()) {
+                System.out.println("Links das Lojas:");
+                for (domain.LinkProduto l : links) {
+                    System.out.printf("  - %-15s: %s%n", l.getLoja(), l.getUrl());
+                }
+            } else {
+                System.out.println("Links das Lojas: nenhum cadastrado.");
+            }
+        } catch (Exception ignored) { }
     }
 
     @Override

@@ -29,6 +29,10 @@ public class Preco implements EntityInterface {
     @Column(name = "preco", nullable = false)
     private Float preco;
 
+    /** Loja onde o preço foi encontrado. Nullable para compatibilidade com registros antigos. */
+    @Column(name = "loja", length = 128)
+    private String loja;
+
     @ManyToOne
     @JoinColumn(name = "produto_id")
     private Produto produto;
@@ -39,6 +43,14 @@ public class Preco implements EntityInterface {
     public Preco(Date dataAtual, Float preco, Produto produto) {
         this.dataAtual = dataAtual;
         this.preco = preco;
+        this.produto = produto;
+    }
+
+    /** Construtor completo com loja — para registros do crawler. */
+    public Preco(Date dataAtual, Float preco, String loja, Produto produto) {
+        this.dataAtual = dataAtual;
+        this.preco = preco;
+        this.loja = loja;
         this.produto = produto;
     }
 
@@ -72,5 +84,13 @@ public class Preco implements EntityInterface {
 
     public void setProduto(Produto produto) {
         this.produto = produto;
+    }
+
+    public String getLoja() {
+        return loja;
+    }
+
+    public void setLoja(String loja) {
+        this.loja = loja;
     }
 }
